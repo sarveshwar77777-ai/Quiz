@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Quiz App</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:500px;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 0 20px rgba(0,0,0,0.25);
+    text-align:center;
+}
+
+h2{
+    margin-bottom:15px;
+    color:#333;
+}
+
+.hidden{
+    display:none;
+}
+
+select,button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:8px;
+    border:none;
+    font-size:16px;
+}
+
+select{
+    border:1px solid #ccc;
+}
+
+button{
+    background:#4facfe;
+    color:white;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#007bff;
+}
+
+.progress{
+    width:100%;
+    height:10px;
+    background:#ddd;
+    border-radius:10px;
+    overflow:hidden;
+    margin-bottom:15px;
+}
+
+.bar{
+    height:100%;
+    width:0%;
+    background:#28a745;
+    transition:.4s;
+}
+
+.timer{
+    font-size:18px;
+    color:red;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+
+#question{
+    min-height:80px;
+    margin-bottom:15px;
+    color:#222;
+}
+
+.option{
+    background:#eee;
+    padding:12px;
+    margin:8px 0;
+    border-radius:8px;
+    cursor:pointer;
+    transition:.3s;
+    user-select:none;
+}
+
+.option:hover{
+    transform:translateX(5px);
+}
+
+.correct{
+    background:#28a745 !important;
+    color:white;
+}
+
+.wrong{
+    background:#dc3545 !important;
+    color:white;
+}
+
+#scoreText{
+    font-size:20px;
+    line-height:1.8;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>🔥 Ultimate Quiz App</h2>
+
+<!-- START -->
+
+<div id="start">
+
+<select id="category">
+<option value="">Select Category</option>
+<option value="anime">Anime</option>
+<option value="sports">Sports</option>
+<option value="news">News</option>
+<option value="tamil">Tamil Movies</option>
+</select>
+
+<button onclick="startQuiz()">Start Quiz</button>
+
+</div>
+
+<!-- QUIZ -->
+
+<div id="quizBox" class="hidden">
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div class="timer">
+⏳ Time Left: <span id="time">10</span>s
+</div>
+
+<h3 id="question"></h3>
+
+<div id="options"></div>
+
+<button onclick="nextQuestion()">Next</button>
+
+</div>
+
+<!-- RESULT -->
+
+<div id="result" class="hidden">
+
+<h2>🎯 Quiz Result</h2>
+
+<p id="scoreText"></p>
+
+<button onclick="location.reload()">Restart Quiz</button>
+
+</div>
+
+</div>
+
+<script>
+
+const questions = {
+
+anime:[
+{q:"Naruto's friend?",options:["Sasuke","Sakura","Kakashi","Itachi"],answer:"Sasuke"},
+{q:"Main character in One Piece?",options:["Luffy","Zoro","Sanji","Nami"],answer:"Luffy"},
+{q:"Attack on Titan protagonist?",options:["Levi","Eren","Armin","Mikasa"],answer:"Eren"},
+{q:"Death Note owner?",options:["L","Light","Ryuk","Near"],answer:"Light"},
+{q:"Dragon Ball hero?",options:["Vegeta","Gohan","Goku","Piccolo"],answer:"Goku"},
+{q:"Demon Slayer main character?",options:["Zenitsu","Tanjiro","Inosuke","Giyu"],answer:"Tanjiro"},
+{q:"Naruto's village?",options:["Leaf","Sand","Mist","Stone"],answer:"Leaf"},
+{q:"Pokemon mascot?",options:["Charmander","Bulbasaur","Pikachu","Squirtle"],answer:"Pikachu"},
+{q:"Spy x Family father?",options:["Loid","Yor","Anya","Franky"],answer:"Loid"},
+{q:"Fullmetal Alchemist brothers?",options:["Edward & Alphonse","Naruto & Sasuke","Goku & Vegeta","Luffy & Ace"],answer:"Edward & Alphonse"}
+],
+
+sports:[
+{q:"Players in a football team?",options:["9","10","11","12"],answer:"11"},
+{q:"Cricket governing body?",options:["ICC","FIFA","NBA","IOC"],answer:"ICC"},
+{q:"Olympics held every?",options:["2 years","3 years","4 years","5 years"],answer:"4 years"},
+{q:"Tennis Grand Slam in UK?",options:["US Open","French Open","Wimbledon","Australian Open"],answer:"Wimbledon"},
+{q:"Basketball legend?",options:["Messi","Jordan","Federer","Dhoni"],answer:"Jordan"},
+{q:"National sport of Japan?",options:["Karate","Judo","Sumo","Baseball"],answer:"Sumo"},
+{q:"How many players in a cricket team?",options:["10","11","12","13"],answer:"11"},
+{q:"FIFA World Cup is played in?",options:["Basketball","Football","Tennis","Cricket"],answer:"Football"},
+{q:"Indian captain in 2011 World Cup final?",options:["Kohli","Dhoni","Rohit","Dravid"],answer:"Dhoni"},
+{q:"Sport using a shuttlecock?",options:["Tennis","Badminton","Squash","Table Tennis"],answer:"Badminton"}
+],
+
+news:[
+{q:"News mainly reports?",options:["Movies","Real Events","Games","Songs"],answer:"Real Events"},
+{q:"Breaking news is usually?",options:["Slow","Fast","Old","Fake"],answer:"Fast"},
+{q:"A journalist works in?",options:["News","Hospital","Bank","School"],answer:"News"},
+{q:"Newspaper is a type of?",options:["Media","Medicine","Food","Transport"],answer:"Media"},
+{q:"TV news is broadcast through?",options:["Television","Books","Shoes","Cars"],answer:"Television"},
+{q:"Fake news means?",options:["True story","False information","Sports news","Weather report"],answer:"False information"},
+{q:"Headline appears?",options:["Top of article","Bottom","Middle only","Nowhere"],answer:"Top of article"},
+{q:"Reporter collects?",options:["News","Money","Medicine","Food"],answer:"News"},
+{q:"Weather news tells about?",options:["Climate","Movies","Sports","Music"],answer:"Climate"},
+{q:"Editorial is written by?",options:["Editors","Drivers","Doctors","Players"],answer:"Editors"}
+],
+
+tamil:[
+{q:"Who is called Thalapathy?",options:["Ajith","Vijay","Rajini","Suriya"],answer:"Vijay"},
+{q:"Rajinikanth movie?",options:["Leo","Master","Jailer","Bigil"],answer:"Jailer"},
+{q:"Ajith is popularly called?",options:["Thala","Captain","Superstar","Ulaganayagan"],answer:"Thala"},
+{q:"Movie Leo hero?",options:["Ajith","Vijay","Suriya","Rajini"],answer:"Vijay"},
+{q:"Who is called Superstar?",options:["Vijay","Ajith","Rajinikanth","Kamal"],answer:"Rajinikanth"},
+{q:"Kamal Haasan title?",options:["Ulaganayagan","Captain","Thala","Thalapathy"],answer:"Ulaganayagan"},
+{q:"Movie Ghilli hero?",options:["Vijay","Ajith","Dhanush","Simbu"],answer:"Vijay"},
+{q:"Movie Viswasam hero?",options:["Rajini","Ajith","Vijay","Karthi"],answer:"Ajith"},
+{q:"Movie Soorarai Pottru hero?",options:["Suriya","Vikram","Dhanush","Simbu"],answer:"Suriya"},
+{q:"Movie Vikram hero?",options:["Rajini","Kamal Haasan","Ajith","Vijay"],answer:"Kamal Haasan"}
+]
+
+};
+
+let currentCategory;
+let index = 0;
+let score = 0;
+let selected = "";
+let timer;
+let timeLeft = 10;
+
+function startQuiz(){
+
+currentCategory =
+document.getElementById("category").value;
+
+if(!currentCategory){
+alert("Please select a category");
+return;
+}
+
+document.getElementById("start").classList.add("hidden");
+document.getElementById("quizBox").classList.remove("hidden");
+
+index = 0;
+score = 0;
+
+loadQuestion();
+}
+
+function loadQuestion(){
+
+clearInterval(timer);
+
+const q = questions[currentCategory][index];
+
+document.getElementById("question").innerHTML =
+`Question ${index+1}/10<br><br>${q.q}`;
+
+let html = "";
+
+q.options.forEach(opt=>{
+html += `
+<div class="option"
+onclick="selectOption('${opt}',this)">
+${opt}
+</div>`;
+});
+
+document.getElementById("options").innerHTML = html;
+
+selected = "";
+
+let progress = ((index+1)/10)*100;
+document.getElementById("bar").style.width = progress+"%";
+
+timeLeft = 10;
+document.getElementById("time").innerText = timeLeft;
+
+startTimer();
+}
+
+function selectOption(ans,element){
+
+if(selected) return;
+
+selected = ans;
+
+const correctAnswer =
+questions[currentCategory][index].answer;
+
+const options =
+document.querySelectorAll(".option");
+
+options.forEach(opt=>{
+
+opt.style.pointerEvents="none";
+
+if(opt.innerText===correctAnswer){
+opt.classList.add("correct");
+}
+
+});
+
+if(ans===correctAnswer){
+score++;
+}else{
+element.classList.add("wrong");
+}
+
+}
+
+function nextQuestion(){
+
+clearInterval(timer);
+
+index++;
+
+if(index < questions[currentCategory].length){
+loadQuestion();
+}else{
+showResult();
+}
+
+}
+
+function showResult(){
+
+clearInterval(timer);
+
+document.getElementById("quizBox").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+
+let total = questions[currentCategory].length;
+let percentage = Math.round((score/total)*100);
+
+document.getElementById("scoreText").innerHTML =
+`✅ Score: ${score}/${total}<br>
+📊 Percentage: ${percentage}%`;
+}
+
+function startTimer(){
+
+timer = setInterval(()=>{
+
+timeLeft--;
+
+document.getElementById("time").innerText = timeLeft;
+
+if(timeLeft<=0){
+
+clearInterval(timer);
+
+setTimeout(()=>{
+nextQuestion();
+},500);
+
+}
+
+},1000);
+
+}
+
+</script>
+
+</body>
+</html>
